@@ -160,34 +160,10 @@ jobs:
           fi
           echo "ok - no existing release or draft for $tag"
 
-      - name: Create the draft release
-        run: |
-          tag="v$VERSION"
-          notes_file=$(mktemp)
-          {
-            printf '%s\n' "Built by [this run]($SERVER_URL/$REPO/actions/runs/$RUN_ID) from commit \`$SHA\`."
-            printf '\n'
-            printf '%s\n' "Smoke-tested against marsdawn $MARSDAWN_VERSION from the tap."
-            if [ -n "$NOTES" ]; then
-              printf '\n'
-              printf '%s\n' "$NOTES"
-            fi
-          } > "$notes_file"
-          gh release create "$tag" marsdawn.mcpb --draft --target "$SHA" --title "$tag" --notes-file "$notes_file"
-          echo "ok - draft $tag created"
-
-      - name: Capture the draft's release id
+      # Take the id from the create response because the release list can lag (issue #27).
+      - name: Create the draft release and take its id from the create response
         id: draft
-        run: |
-          tag="v$VERSION"
-          id=$(gh api "repos/$REPO/releases" --paginate --jq ".[] | select(.tag_name==\"$tag\") | .id")
-          count=$(echo "$id" | grep -c . || true)
-          if [ "$count" != "1" ]; then
-            echo "::error::expected exactly one release for $tag after creating it, found $count (id(s): $id)" >&2
-            exit 1
-          fi
-          echo "id=$id" >> "$GITHUB_OUTPUT"
-          echo "ok - release id=$id"
+        run: bash scripts/create-draft-release.sh marsdawn.mcpb
 
       - name: A draft creates no tag — assert v$VERSION is still absent from the remote tags
         env:

@@ -48,6 +48,8 @@ the GitHub release, then stamps), and `stamp` (the `stamp_only` recovery job, be
 `stamp` are the two jobs with write access; `build` is read-only. Both `publish`'s stamp step and
 job `stamp` run no `npm`, `npx`, `brew` or `pack.sh` — everything they act on was already built and
 verified by job `build`.
+The `publish` job creates the draft through the GitHub REST API and takes its id from the create
+response because the release list can lag.
 
 1. Merge a version-bump PR (package.json, package-lock.json, manifest.json and server.json all
    move to the new version; server.json's `fileSha256` is left as the previous release's — it's
@@ -84,6 +86,8 @@ without touching anything.
   (a draft creates no tag, so nothing else needs cleaning up) — then rerun the release workflow.
   The workflow checks for this itself before drafting: it lists every release and fails, naming the
   id, if one already has the tag it's about to use.
+  If a run fails after creating the draft (for example, during asset upload), the failure message
+  names the draft's id so you can delete it the same way and rerun.
 - **A release published but no stamp branch/PR**: rerun the release workflow with `stamp_only`
   checked. That runs job `stamp` alone, which refuses unless a **published** (non-draft) release
   for the current version already exists, then redoes only the stamp step against it.
