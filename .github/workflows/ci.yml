@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     # macOS, because the bundle declares darwin only; the tests use a fake marsdawn.
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
@@ -39,7 +39,7 @@ jobs:
   bundle:
     # Builds the .mcpb from the committed tree, then drives the unpacked bundle's server
     # against a real marsdawn installed the way a user installs it.
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
