@@ -23,7 +23,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { assertSameWrittenFile, snapshot } from "./same-file.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -40,7 +40,8 @@ const marsdawn = resolve(marsdawnArgument);
 const work = realpathSync.native(mkdtempSync(join(tmpdir(), "marsdawn-smoke-")));
 const outside = realpathSync.native(mkdtempSync(join(tmpdir(), "marsdawn-outside-")));
 const unpacked = join(work, "bundle");
-execFileSync("npx", ["--yes", "@anthropic-ai/mcpb@2.1.2", "unpack", bundle, unpacked], { stdio: "inherit" });
+const mcpb = join(dirname(fileURLToPath(import.meta.url)), "..", "node_modules", ".bin", "mcpb");
+execFileSync(mcpb, ["unpack", bundle, unpacked], { stdio: "inherit" });
 
 const manifest = JSON.parse(readFileSync(join(unpacked, "manifest.json"), "utf8"));
 const entry = join(unpacked, manifest.server.entry_point);
